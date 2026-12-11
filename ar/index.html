@@ -207,13 +207,13 @@
       <div class="wrap rdv__grid">
         <div class="rdv__intro">
           <h2 class="h2" id="t-rdv">طلب موعد</h2>
-          <p>خمس خطوات، دقيقتان. يصبح طلبكم موعدًا بعد مكالمة التأكيد من العيادة.</p>
+          <p>استمارة واحدة، دقيقتان. يصبح طلبكم موعدًا بعد مكالمة التأكيد من العيادة.</p>
           <ol class="progress" data-progress>
             <li data-n="1"><span>العلاج</span><em data-recap="specialite"></em></li>
             <li data-n="2"><span>المريض</span><em data-recap="categorie"></em></li>
             <li data-n="3"><span>التاريخ والوقت</span><em data-recap="quand"></em></li>
             <li data-n="4"><span>معلومات الاتصال</span><em data-recap="contact"></em></li>
-            <li data-n="5"><span>المراجعة والإرسال</span><em></em></li>
+            <li data-n="5"><span>الموافقة والإرسال</span><em></em></li>
           </ol>
           <p class="rdv__alt">تفضلون التحدث مع أحد؟ <a href="tel:+213551340701" dir="ltr">0551 34 07 01</a> أو <a href="https://wa.me/213551340701" target="_blank" rel="noopener">واتساب</a>.</p>
         </div>
@@ -222,14 +222,14 @@
           <div class="notice" data-api-notice hidden></div>
           <form id="form-rdv" novalidate>
             <fieldset class="step" data-step="1">
-              <legend><span class="step__count">الخطوة 1 من 5</span>ما العلاج الذي تريدونه؟</legend>
+              <legend>ما العلاج الذي تريدونه؟</legend>
               <p class="step__hint">اختاروا السبب الرئيسي. سيؤكد الطبيب العلاج المناسب.</p>
               <div class="choices" data-spec-choices role="radiogroup" aria-label="العلاج"></div>
               <p class="error" id="err-specialite" hidden>اختاروا العلاج المطلوب.</p>
             </fieldset>
 
-            <fieldset class="step" data-step="2" hidden>
-              <legend><span class="step__count">الخطوة 2 من 5</span>لمن هذا الموعد؟</legend>
+            <fieldset class="step" data-step="2">
+              <legend>لمن هذا الموعد؟</legend>
               <p class="step__hint">تساعد هذه المعلومة العيادة على تحضير الاستشارة.</p>
               <div class="tiles">
                 <label class="tile"><input type="radio" name="categorie" value="Adulte"><span><b>شخص بالغ</b><small>أنتم أو أحد أقاربكم البالغين</small></span></label>
@@ -238,8 +238,8 @@
               <p class="error" id="err-categorie" hidden>حددوا إن كان المريض بالغًا أو طفلًا.</p>
             </fieldset>
 
-            <fieldset class="step" data-step="3" hidden>
-              <legend><span class="step__count">الخطوة 3 من 5</span>متى تريدون الحضور؟</legend>
+            <fieldset class="step" data-step="3">
+              <legend>متى تريدون الحضور؟</legend>
               <p class="step__hint">تُحسب المواعيد المعروضة حسب مدة العلاج المختار.</p>
               <div class="days" data-days role="radiogroup" aria-label="اليوم"></div>
               <div class="other-date"><label for="date">تاريخ آخر</label><input type="date" id="date"></div>
@@ -247,8 +247,8 @@
               <p class="error" id="err-heure" hidden>اختاروا يومًا ثم موعدًا.</p>
             </fieldset>
 
-            <fieldset class="step" data-step="4" hidden>
-              <legend><span class="step__count">الخطوة 4 من 5</span>كيف نتصل بكم؟</legend>
+            <fieldset class="step" data-step="4">
+              <legend>كيف نتصل بكم؟</legend>
               <p class="step__hint">تتصل بكم العيادة على هذا الرقم للتأكيد. لا نطلب أي بريد إلكتروني.</p>
               <div class="fields">
                 <div class="fields fields--2">
@@ -273,9 +273,8 @@
               <div class="hp" aria-hidden="true"><label for="website">لا تملؤوا هذا الحقل</label><input type="text" id="website" name="website" tabindex="-1" autocomplete="off"></div>
             </fieldset>
 
-            <fieldset class="step" data-step="5" hidden>
-              <legend><span class="step__count">الخطوة 5 من 5</span>راجعوا طلبكم</legend>
-              <dl class="summary" data-summary></dl>
+            <fieldset class="step" data-step="5">
+              <legend>التأكيد</legend>
               <p class="notice-15">بعد الإرسال، يُحجز لكم الموعد لمدة 15 دقيقة. هذا ليس موعدًا مؤكدًا بعد: ستتصل بكم العيادة للتحقق منه وتأكيده.</p>
               <label class="check"><input type="checkbox" id="consentement" name="consentement"><span>أوافق على أن تستعمل عيادة وردة لطب الأسنان اسمي ورقمي للاتصال بي هاتفيًا أو عبر واتساب بخصوص هذا الطلب وموعدي. <a href="#donnees">البيانات الشخصية</a></span></label>
               <p class="error" id="err-consentement" hidden>موافقتكم ضرورية لكي تتمكن العيادة من الاتصال بكم.</p>
@@ -283,9 +282,7 @@
 
             <p class="form__msg" id="form-msg" role="alert" hidden></p>
             <div class="stage__nav">
-              <button type="button" class="back" data-back hidden>رجوع</button>
-              <button type="button" class="btn" data-next>متابعة <span class="arrow" aria-hidden="true"></span></button>
-              <button type="submit" class="btn" id="submit" hidden>إرسال طلبي</button>
+              <button type="submit" class="btn" id="submit">إرسال طلبي <span class="arrow" aria-hidden="true"></span></button>
             </div>
           </form>
 

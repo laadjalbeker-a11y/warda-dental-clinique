@@ -223,13 +223,13 @@
       <div class="wrap rdv__grid">
         <div class="rdv__intro">
           <h2 class="h2" id="t-rdv">Demander un rendez-vous</h2>
-          <p>Cinq étapes, deux minutes. Votre demande devient un rendez-vous après l'appel de confirmation de la clinique.</p>
+          <p>Un seul formulaire, deux minutes. Votre demande devient un rendez-vous après l'appel de confirmation de la clinique.</p>
           <ol class="progress" data-progress>
             <li data-n="1"><span>Le soin</span><em data-recap="specialite"></em></li>
             <li data-n="2"><span>Le patient</span><em data-recap="categorie"></em></li>
             <li data-n="3"><span>Date et heure</span><em data-recap="quand"></em></li>
             <li data-n="4"><span>Vos coordonnées</span><em data-recap="contact"></em></li>
-            <li data-n="5"><span>Vérification et envoi</span><em></em></li>
+            <li data-n="5"><span>Accord et envoi</span><em></em></li>
           </ol>
           <p class="rdv__alt">Vous préférez parler à quelqu'un ? <a href="tel:+213551340701" dir="ltr">0551 34 07 01</a> ou <a href="https://wa.me/213551340701" target="_blank" rel="noopener">WhatsApp</a>.</p>
         </div>
@@ -238,14 +238,14 @@
           <div class="notice" data-api-notice hidden></div>
           <form id="form-rdv" novalidate>
             <fieldset class="step" data-step="1">
-              <legend><span class="step__count">Étape 1 sur 5</span>Quel soin souhaitez-vous ?</legend>
+              <legend>Quel soin souhaitez-vous ?</legend>
               <p class="step__hint">Choisissez le motif principal. Le praticien confirmera le traitement adapté.</p>
               <div class="choices" data-spec-choices role="radiogroup" aria-label="Soin"></div>
               <p class="error" id="err-specialite" hidden>Choisissez le soin souhaité.</p>
             </fieldset>
 
-            <fieldset class="step" data-step="2" hidden>
-              <legend><span class="step__count">Étape 2 sur 5</span>Pour qui est le rendez-vous ?</legend>
+            <fieldset class="step" data-step="2">
+              <legend>Pour qui est le rendez-vous ?</legend>
               <p class="step__hint">Cette information aide la clinique à préparer la consultation.</p>
               <div class="tiles">
                 <label class="tile"><input type="radio" name="categorie" value="Adulte"><span><b>Un adulte</b><small>Vous ou un proche adulte</small></span></label>
@@ -254,8 +254,8 @@
               <p class="error" id="err-categorie" hidden>Indiquez s'il s'agit d'un adulte ou d'un enfant.</p>
             </fieldset>
 
-            <fieldset class="step" data-step="3" hidden>
-              <legend><span class="step__count">Étape 3 sur 5</span>Quand souhaitez-vous venir ?</legend>
+            <fieldset class="step" data-step="3">
+              <legend>Quand souhaitez-vous venir ?</legend>
               <p class="step__hint">Les créneaux affichés sont calculés selon la durée du soin choisi.</p>
               <div class="days" data-days role="radiogroup" aria-label="Jour"></div>
               <div class="other-date"><label for="date">Autre date</label><input type="date" id="date"></div>
@@ -263,8 +263,8 @@
               <p class="error" id="err-heure" hidden>Choisissez un jour puis un créneau.</p>
             </fieldset>
 
-            <fieldset class="step" data-step="4" hidden>
-              <legend><span class="step__count">Étape 4 sur 5</span>Comment vous joindre ?</legend>
+            <fieldset class="step" data-step="4">
+              <legend>Comment vous joindre ?</legend>
               <p class="step__hint">La clinique vous appelle sur ce numéro pour confirmer. Aucune adresse e-mail n'est demandée.</p>
               <div class="fields">
                 <div class="fields fields--2">
@@ -289,9 +289,8 @@
               <div class="hp" aria-hidden="true"><label for="website">Ne pas remplir</label><input type="text" id="website" name="website" tabindex="-1" autocomplete="off"></div>
             </fieldset>
 
-            <fieldset class="step" data-step="5" hidden>
-              <legend><span class="step__count">Étape 5 sur 5</span>Vérifiez votre demande</legend>
-              <dl class="summary" data-summary></dl>
+            <fieldset class="step" data-step="5">
+              <legend>Confirmation</legend>
               <p class="notice-15">Après l'envoi, le créneau vous est réservé 15 minutes. Ce n'est pas encore un rendez-vous confirmé : la clinique vous appelle pour le vérifier et le confirmer.</p>
               <label class="check"><input type="checkbox" id="consentement" name="consentement"><span>J'accepte que Warda Dental Clinique utilise mon nom et mon numéro pour me contacter par téléphone ou WhatsApp au sujet de cette demande et de mon rendez-vous. <a href="#donnees">Données personnelles</a></span></label>
               <p class="error" id="err-consentement" hidden>Votre accord est nécessaire pour que la clinique puisse vous rappeler.</p>
@@ -299,9 +298,7 @@
 
             <p class="form__msg" id="form-msg" role="alert" hidden></p>
             <div class="stage__nav">
-              <button type="button" class="back" data-back hidden>Retour</button>
-              <button type="button" class="btn" data-next>Continuer <span class="arrow" aria-hidden="true"></span></button>
-              <button type="submit" class="btn" id="submit" hidden>Envoyer ma demande</button>
+              <button type="submit" class="btn" id="submit">Envoyer ma demande <span class="arrow" aria-hidden="true"></span></button>
             </div>
           </form>
 

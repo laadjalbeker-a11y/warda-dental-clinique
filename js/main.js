@@ -255,7 +255,7 @@
   var SPECS = soins.map(function (li) { return { key: li.getAttribute('data-key'), label: li._name }; });
   function specLabel(k) { for (var i = 0; i < SPECS.length; i++) if (SPECS[i].key === k) return SPECS[i].label; return k; }
 
-  var form = $('#form-rdv'), stage = $('.stage'), nextBtn = $('[data-next]'), backBtn = $('[data-back]'), submitBtn = $('#submit');
+  var form = $('#form-rdv'), stage = $('.stage'), submitBtn = $('#submit');
   var msg = $('#form-msg'), slotsBox = $('#slots'), daysBox = $('[data-days]'), dateIn = $('#date');
 
   // Étape 1 : choix des soins (générés depuis la liste des soins de la page)
@@ -265,56 +265,34 @@
     SPECS.forEach(function (s) {
       var lab = el('label', 'choice'), inp = el('input'), sp = el('span', '', s.label);
       inp.type = 'radio'; inp.name = 'specialite'; inp.value = s.key; inp.checked = s.key === state.specialite;
-      inp.addEventListener('change', function () { state.specialite = s.key; state.heure = ''; setError('specialite', false); updateRecap(); });
+      inp.addEventListener('change', function () { state.specialite = s.key; state.heure = ''; setError('specialite', false); updateRecap(); if (state.date) loadSlots(); });
       lab.appendChild(inp); lab.appendChild(sp); specBox.appendChild(lab);
     });
   }
   renderSpecChoices();
   $$('input[name="categorie"]').forEach(function (r) { r.addEventListener('change', function () { state.categorie = r.value; setError('categorie', false); updateRecap(); }); });
 
-  function goStep(n, back, quiet) {
-    state.step = n;
-    $$('.step', form).forEach(function (f) {
-      var on = +f.getAttribute('data-step') === n;
-      f.hidden = !on;
-      f.classList.remove('is-entering', 'is-back');
-      if (on) { void f.offsetWidth; f.classList.add('is-entering'); if (back) f.classList.add('is-back'); }
-    });
-    backBtn.hidden = n === 1;
-    nextBtn.hidden = n === 5;
-    submitBtn.hidden = n !== 5;
-    showMsg('');
-    $$('[data-progress] li').forEach(function (li, i) {
-      li.classList.toggle('is-current', i + 1 === n);
-      li.classList.toggle('is-done', i + 1 < n);
-      if (i + 1 === n) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
-    });
-    if (n === 3) { renderDays(); if (state.date) loadSlots(); else setSlotsMessage(T.pickDay); }
-    if (n === 5) renderSummary();
-    var legend = $('.step[data-step="' + n + '"] legend', form);
-    if (quiet) return;
-    if (legend) { legend.setAttribute('tabindex', '-1'); legend.focus({ preventScroll: true }); }
-    if (stage.getBoundingClientRect().top < 0) stage.scrollIntoView({ block: 'start' });
+  /* Formulaire sur une seule page : tout est contrôlé au moment de l'envoi. */
+  function validateAll() {
+    var bad = [];
+    if (!state.specialite) bad.push('specialite');
+    if (!state.categorie) bad.push('categorie');
+    if (!(state.date && state.heure)) bad.push('heure');
+    if (!NAME_RE.test(clean(form.elements.prenom.value))) bad.push('prenom');
+    if (!NAME_RE.test(clean(form.elements.nom.value))) bad.push('nom');
+    if (!normPhone(form.elements.telephone.value)) bad.push('telephone');
+    if (!$('#consentement').checked) bad.push('consentement');
+    ['specialite', 'categorie', 'heure', 'prenom', 'nom', 'telephone', 'consentement'].forEach(function (f) { setError(f, bad.indexOf(f) >= 0); });
+    if (bad.length) focusField(bad[0]);
+    return bad;
   }
-
-  function validateStep(n) {
-    if (n === 1) { var ok1 = !!state.specialite; setError('specialite', !ok1); return ok1; }
-    if (n === 2) { var ok2 = !!state.categorie; setError('categorie', !ok2); return ok2; }
-    if (n === 3) { var ok3 = !!(state.date && state.heure); setError('heure', !ok3); if (!ok3) slotsBox.focus(); return ok3; }
-    if (n === 4) {
-      var bad = [];
-      if (!NAME_RE.test(clean(form.elements.prenom.value))) bad.push('prenom');
-      if (!NAME_RE.test(clean(form.elements.nom.value))) bad.push('nom');
-      if (!normPhone(form.elements.telephone.value)) bad.push('telephone');
-      ['prenom', 'nom', 'telephone'].forEach(function (f) { setError(f, bad.indexOf(f) >= 0); });
-      if (bad.length) form.elements[bad[0]].focus();
-      updateRecap();
-      return !bad.length;
-    }
-    return true;
+  function focusField(name) {
+    var target = { specialite: $('input[name="specialite"]'), categorie: $('input[name="categorie"]'), heure: slotsBox, date: slotsBox, consentement: $('#consentement') }[name] || form.elements[name];
+    if (!target) return;
+    var box = target.closest('.step') || target;
+    box.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    target.focus({ preventScroll: true });
   }
-  nextBtn.addEventListener('click', function () { if (validateStep(state.step)) goStep(state.step + 1); });
-  backBtn.addEventListener('click', function () { goStep(state.step - 1, true); });
 
   /* Validation côté navigateur (confort) — le serveur revalide tout. */
   var NAME_RE = /^[\p{L}][\p{L}\p{M}\s'’.\-]{0,58}[\p{L}\p{M}.]$/u;
@@ -330,8 +308,8 @@
     var f = form.elements[name];
     if (f && f.setAttribute) { f.setAttribute('aria-invalid', on ? 'true' : 'false'); if (e) f.setAttribute('aria-describedby', 'err-' + name); }
   }
-  ['prenom', 'nom', 'telephone'].forEach(function (n) { form.elements[n].addEventListener('input', function () { setError(n, false); }); });
-  $('#consentement').addEventListener('change', function () { setError('consentement', false); });
+  ['prenom', 'nom', 'telephone'].forEach(function (n) { form.elements[n].addEventListener('input', function () { setError(n, false); updateRecap(); }); });
+  $('#consentement').addEventListener('change', function () { setError('consentement', false); updateRecap(); });
   function showMsg(t) { msg.textContent = t; msg.hidden = !t; }
 
   /* Récapitulatif vivant (colonne de gauche) */
@@ -343,6 +321,10 @@
       contact: normPhone(form.elements.telephone.value) ? clean(form.elements.prenom.value) : ''
     };
     $$('[data-recap]').forEach(function (e) { e.textContent = r[e.getAttribute('data-recap')] || ''; });
+    $$('[data-progress] li').forEach(function (li) {
+      var k = li.querySelector('[data-recap]');
+      li.classList.toggle('is-done', k ? !!k.textContent : $('#consentement').checked);
+    });
   }
 
   /* Étape 3 : bande des jours + créneaux */
@@ -416,41 +398,23 @@
     if (!stillThere && state.heure) { state.heure = ''; updateRecap(); }
   }
 
-  /* Étape 5 : récapitulatif */
-  function renderSummary() {
-    var box = $('[data-summary]'); box.innerHTML = '';
-    [[T.sumSpec, specLabel(state.specialite), 1], [T.sumCat, state.categorie === 'Enfant' ? T.child : T.adult, 2],
-     [T.sumWhen, longDate(state.date) + T.at + state.heure, 3],
-     [T.sumName, clean(form.elements.prenom.value) + ' ' + clean(form.elements.nom.value), 4],
-     [T.sumTel, clean(form.elements.telephone.value), 4]].forEach(function (row) {
-      var d = el('div'); d.appendChild(el('dt', '', row[0]));
-      var dd = el('dd', '', row[1]); if (row[0] === T.sumTel) dd.setAttribute('dir', 'ltr');
-      d.appendChild(dd);
-      var b = el('button', '', T.edit); b.type = 'button'; b.setAttribute('aria-label', T.edit + ' : ' + row[0]);
-      b.addEventListener('click', function () { goStep(row[2], true); });
-      d.appendChild(b); box.appendChild(d);
-    });
-  }
-
   /* Envoi : un seul geste */
   form.addEventListener('submit', function (ev) {
     ev.preventDefault();
-    if (state.step !== 5) { nextBtn.click(); return; }
-    if (!$('#consentement').checked) { setError('consentement', true); $('#consentement').focus(); return; }
+    showMsg('');
+    if (validateAll().length) return;
     var body = {
       action: 'book', specialite: state.specialite, categorie: state.categorie, date: state.date, heure: state.heure,
       prenom: clean(form.elements.prenom.value), nom: clean(form.elements.nom.value), telephone: clean(form.elements.telephone.value),
       consentement: true, website: form.elements.website.value
     };
-    submitBtn.disabled = true; submitBtn.textContent = T.sending; showMsg('');
+    submitBtn.disabled = true; submitBtn.textContent = T.sending;
     api(null, body).then(function (r) {
       if (r.ok) return success(r);
-      if (r.error === 'CRENEAU_INDISPONIBLE') { state.heure = ''; goStep(3, true); showMsg(T.errors.CRENEAU_INDISPONIBLE); return; }
+      if (r.error === 'CRENEAU_INDISPONIBLE') { state.heure = ''; updateRecap(); loadSlots(); showMsg(T.errors.CRENEAU_INDISPONIBLE); focusField('heure'); return; }
       if (r.error === 'CHAMPS_INVALIDES' && r.champs) {
         r.champs.forEach(function (c) { setError(c, true); });
-        var map = { specialite: 1, categorie: 2, date: 3, heure: 3, prenom: 4, nom: 4, telephone: 4 };
-        var s = r.champs.map(function (c) { return map[c]; }).filter(Boolean).sort()[0];
-        if (s) { goStep(s, true); r.champs.forEach(function (c) { setError(c, true); }); }
+        focusField(r.champs[0]);
       }
       showMsg(T.errors[r.error] || T.errors.DEFAUT);
     }).catch(function () { showMsg(T.errors.RESEAU); })
@@ -462,13 +426,14 @@
     $('[data-success-recap]').textContent = specLabel(state.specialite) + ' — ' + longDate(r.date) + T.at + r.heure;
     form.hidden = true;
     var s = $('#success'); s.hidden = false; s.focus();
-    $$('[data-progress] li').forEach(function (li) { li.classList.add('is-done'); li.classList.remove('is-current'); });
+    $$('[data-progress] li').forEach(function (li) { li.classList.add('is-done'); });
+    s.scrollIntoView({ block: 'start' });
   }
   $('#new-request').addEventListener('click', function () {
     form.reset();
     state.specialite = state.categorie = state.date = state.heure = '';
-    renderSpecChoices(); updateRecap();
-    $('#success').hidden = true; form.hidden = false; goStep(1);
+    renderSpecChoices(); renderDays(); setSlotsMessage(T.pickDay); updateRecap();
+    $('#success').hidden = true; form.hidden = false;
   });
 
   /* Entrées depuis la page : « Demander ce soin » et créneaux de la persienne */
@@ -476,9 +441,10 @@
   function startBooking(spec, date, heure) {
     if (bookingOff) return;
     state.specialite = spec; renderSpecChoices();
-    if (date) { state.date = date; state.heure = heure || ''; dateIn.value = date; }
+    if (date) { state.date = date; state.heure = heure || ''; dateIn.value = date; renderDays(); }
+    else state.heure = '';
     updateRecap();
-    goStep(state.categorie ? (date ? 4 : 3) : 2);
+    if (state.date) loadSlots();
   }
   $$('[data-service]').forEach(function (a) {
     a.addEventListener('click', function () { startBooking(a.getAttribute('data-service')); });
@@ -545,7 +511,7 @@
   var now0 = algiersNow();
   state.today = now0.date; state.maxDate = addDays(now0.date, 60);
   dateIn.min = state.today; dateIn.max = state.maxDate;
-  goStep(1, false, true);
+  renderDays(); setSlotsMessage(T.pickDay); updateRecap();
   if (!API) { disableBooking(T.noApi); heroMessage(T.heroNoApi); return; }
   api({ action: 'config' }).then(function (c) {
     if (!c.ok) throw new Error(c.error);
@@ -557,7 +523,8 @@
     $$('option', heroSpec).forEach(function (o) { if (!active[o.value]) o.remove(); });
     if (!active[heroSpec.value] && heroSpec.options.length) heroSpec.selectedIndex = 0;
     c.horaires.forEach(function (h, i) { HOURS[i] = h.ouvert ? [toMin(h.ouverture), toMin(h.fermeture)] : null; });
-    renderOpenNow(); renderHours();
+    renderOpenNow(); renderHours(); renderDays();
+    if (state.specialite && state.date) loadSlots();
     loadHeroSlots();
   }).catch(function () { disableBooking(T.apiDown); heroMessage(T.heroError); });
 })();
