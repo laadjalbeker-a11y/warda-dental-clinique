@@ -5,7 +5,7 @@
   var TZ = 'Africa/Algiers';
   var API = (window.WARDA_CONFIG && window.WARDA_CONFIG.apiUrl) || '';
   var LANG = document.documentElement.lang === 'ar' ? 'ar' : 'fr';
-  var VISUELS = window.WARDA_VISUELS || {};
+  var MOTION = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   // Horaires officiels (repli si l'API ne répond pas) — minutes depuis minuit, index 0 = dimanche.
   var HOURS = [[540, 1200], [540, 1080], [540, 1200], [540, 1200], [540, 1080], [540, 1200], [540, 1080]];
 
@@ -25,7 +25,7 @@
       heroError: 'Les créneaux ne peuvent pas être affichés pour le moment. Appelez le ',
       noApi: 'La demande de rendez-vous en ligne sera bientôt disponible. En attendant, appelez la clinique au <a href="tel:+213551340701" dir="ltr">0551 34 07 01</a> ou écrivez sur <a href="https://wa.me/213551340701" target="_blank" rel="noopener">WhatsApp</a>.',
       apiDown: 'La demande en ligne est momentanément indisponible. Appelez la clinique au <a href="tel:+213551340701" dir="ltr">0551 34 07 01</a>.',
-      pickSpecFirst: 'Revenez à l\'étape 1 pour choisir un soin.',
+      pickSpecFirst: 'Choisissez d\'abord un soin (rubrique 1).',
       pickDay: 'Choisissez un jour pour voir les créneaux libres.',
       noSlots: 'Plus aucun créneau libre ce jour-là pour ce soin. Essayez un autre jour.',
       closedDay: 'La clinique est fermée ce jour-là. Choisissez un autre jour.',
@@ -34,10 +34,9 @@
       endsAround: ', fin prévue vers ',
       at: ' à ',
       adult: 'Adulte', child: 'Enfant',
-      sumSpec: 'Soin', sumCat: 'Patient', sumWhen: 'Date et heure', sumName: 'Nom', sumTel: 'Téléphone', edit: 'Modifier',
+      sumSpec: 'Soin', sumCat: 'Patient', sumWhen: 'Date et heure', sumName: 'Nom', sumTel: 'Téléphone', notChosen: 'À compléter',
       sending: 'Envoi en cours…', send: 'Envoyer ma demande',
       mapTitle: 'Carte : Warda Dental Clinique, Bouchaoui 3, Chéraga',
-      illustration: 'Photo d\'illustration', real: 'La clinique',
       errors: {
         CRENEAU_INDISPONIBLE: 'Ce créneau vient d\'être pris. Les créneaux ont été mis à jour : choisissez-en un autre.',
         JOUR_FERME: 'La clinique est fermée ce jour-là. Choisissez une autre date.',
@@ -67,7 +66,7 @@
       heroError: 'تعذّر عرض المواعيد حاليًا. اتصلوا بنا على ',
       noApi: 'سيتوفر طلب الموعد عبر الإنترنت قريبًا. في الأثناء، اتصلوا بالعيادة على <a href="tel:+213551340701" dir="ltr">0551 34 07 01</a> أو راسلونا عبر <a href="https://wa.me/213551340701" target="_blank" rel="noopener">واتساب</a>.',
       apiDown: 'طلب الموعد عبر الإنترنت غير متاح مؤقتًا. اتصلوا بالعيادة على <a href="tel:+213551340701" dir="ltr">0551 34 07 01</a>.',
-      pickSpecFirst: 'عودوا إلى الخطوة 1 لاختيار العلاج.',
+      pickSpecFirst: 'اختاروا العلاج أولًا (القسم 1).',
       pickDay: 'اختاروا يومًا لعرض المواعيد المتاحة.',
       noSlots: 'لم يعد هناك موعد متاح في هذا اليوم لهذا العلاج. جرّبوا يومًا آخر.',
       closedDay: 'العيادة مغلقة في هذا اليوم. اختاروا يومًا آخر.',
@@ -76,10 +75,9 @@
       endsAround: '، ينتهي حوالي ',
       at: ' على الساعة ',
       adult: 'بالغ', child: 'طفل',
-      sumSpec: 'العلاج', sumCat: 'المريض', sumWhen: 'التاريخ والوقت', sumName: 'الاسم', sumTel: 'الهاتف', edit: 'تعديل',
+      sumSpec: 'العلاج', sumCat: 'المريض', sumWhen: 'التاريخ والوقت', sumName: 'الاسم', sumTel: 'الهاتف', notChosen: 'لم يُحدَّد بعد',
       sending: 'جارٍ الإرسال…', send: 'إرسال طلبي',
       mapTitle: 'خريطة: عيادة وردة لطب الأسنان، بوشاوي 3، الشراقة',
-      illustration: 'صورة توضيحية', real: 'العيادة',
       errors: {
         CRENEAU_INDISPONIBLE: 'تم حجز هذا الموعد للتو. حدّثنا المواعيد: اختاروا موعدًا آخر.',
         JOUR_FERME: 'العيادة مغلقة في هذا اليوم. اختاروا تاريخًا آخر.',
@@ -118,38 +116,37 @@
     return longDate(d);
   }
   function toMin(t) { var a = String(t).split(':'); return (+a[0]) * 60 + (+a[1]); }
+  function hhmm(m) { return String(m / 60 | 0).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
 
-  /* ---------- Photos d'illustration (un seul fichier : js/visuels.js) ---------- */
-  var base = document.documentElement.getAttribute('data-base') || '';
-  function visuelSrc(key, w) {
-    var v = VISUELS[key];
-    if (!v) return null;
-    if (v.fichier) return { src: base + v.fichier, srcset: '', reelle: !!v.reelle };
-    var u = 'https://images.unsplash.com/photo-' + v.unsplash + '?auto=format&fit=crop&q=72&w=';
-    return { src: u + (w || 1200), srcset: [480, 800, 1200, 1600].map(function (x) { return u + x + ' ' + x + 'w'; }).join(', '), reelle: false };
-  }
-  function applyVisuel(img, key, sizes) {
-    var s = visuelSrc(key);
-    if (!s) return;
-    if (s.srcset) { img.srcset = s.srcset; img.sizes = sizes || img.getAttribute('sizes') || '(max-width: 760px) 92vw, 40vw'; }
-    img.src = s.src;
-    var tag = img.parentNode && img.parentNode.querySelector('.tag');
-    if (tag && s.reelle) tag.textContent = T.real;
-  }
-  $$('img[data-visuel]').forEach(function (img) { applyVisuel(img, img.getAttribute('data-visuel'), img.closest('.clinique__photo') ? '(max-width: 900px) 100vw, 60vw' : '(max-width: 760px) 92vw, 28vw'); });
-
-  /* ---------- En-tête ---------- */
-  var header = $('.header'), burger = $('.burger'), nav = $('#nav');
+  /* ---------- En-tête, barre de lecture, profondeur des photos ---------- */
+  var header = $('.header'), burger = $('.burger'), nav = $('#nav'), bar = $('.progressbar');
   burger.addEventListener('click', function () {
     var open = burger.getAttribute('aria-expanded') !== 'true';
     burger.setAttribute('aria-expanded', String(open));
     nav.classList.toggle('is-open', open);
   });
   $$('a', nav).forEach(function (a) { a.addEventListener('click', function () { nav.classList.remove('is-open'); burger.setAttribute('aria-expanded', 'false'); }); });
-  addEventListener('scroll', function () { header.classList.toggle('is-scrolled', scrollY > 8); }, { passive: true });
+  var parallax = MOTION ? $$('[data-parallax]') : [];
+  var ticking = false;
+  function onScroll() {
+    ticking = false;
+    var y = scrollY, h = document.documentElement.scrollHeight - innerHeight;
+    header.classList.toggle('is-scrolled', y > 8);
+    if (bar) bar.style.setProperty('--p', h > 0 ? (y / h).toFixed(4) : 0);
+    if (innerWidth >= 900) {
+      parallax.forEach(function (img) {
+        var r = img.parentNode.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > innerHeight) return;
+        var k = (r.top + r.height / 2 - innerHeight / 2) / innerHeight; // -1 … 1
+        img.style.transform = 'translate3d(0,' + (k * -4).toFixed(2) + '%,0)';
+      });
+    }
+  }
+  addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  onScroll();
   $$('[data-year]').forEach(function (e) { e.textContent = algiersNow().date.slice(0, 4); });
 
-  /* ---------- Ouvert maintenant + volet des horaires ---------- */
+  /* ---------- Ouvert maintenant + horaires ---------- */
   function renderOpenNow() {
     var n = algiersNow(), h = HOURS[n.weekday], e = $('[data-open-now]');
     if (!e) return;
@@ -164,84 +161,40 @@
     if (!box) return;
     var START = 480, SPAN = 780; // échelle 08:00 → 21:00
     box.innerHTML = '';
-    var scale = el('div', 'hours__scale');
+    var scale = el('div', 'hours__scale'); scale.setAttribute('aria-hidden', 'true');
     scale.appendChild(el('span', '', ''));
     var ticks = el('div');
     ['08:00', '12:00', '16:00', '21:00'].forEach(function (t) { ticks.appendChild(el('span', '', t)); });
-    scale.appendChild(ticks);
-    scale.setAttribute('aria-hidden', 'true');
-    box.appendChild(scale);
+    scale.appendChild(ticks); box.appendChild(scale);
     var today = algiersNow().weekday;
     [0, 1, 2, 3, 4, 5, 6].forEach(function (i) {
       var row = el('div', 'hours__row' + (i === today ? ' is-today' : ''));
       row.appendChild(el('dt', '', T.days[i]));
-      var dd = el('dd');
-      var h = HOURS[i];
+      var dd = el('dd'), h = HOURS[i];
       if (h) {
-        var bar = el('span', 'hours__bar', minutesToHHMM(h[0]) + ' – ' + minutesToHHMM(h[1]));
-        bar.style.left = ((h[0] - START) / SPAN * 100) + '%';
-        bar.style.width = ((h[1] - h[0]) / SPAN * 100) + '%';
-        dd.appendChild(bar);
+        var b = el('span', 'hours__bar', hhmm(h[0]) + ' – ' + hhmm(h[1]));
+        b.style.left = ((h[0] - START) / SPAN * 100) + '%';
+        b.style.width = ((h[1] - h[0]) / SPAN * 100) + '%';
+        dd.appendChild(b);
       } else dd.appendChild(el('span', 'hours__closed', T.closed));
-      row.appendChild(dd);
-      box.appendChild(row);
+      row.appendChild(dd); box.appendChild(row);
     });
   }
-  function minutesToHHMM(m) { return String(m / 60 | 0).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
   renderOpenNow(); renderHours();
   setInterval(renderOpenNow, 60000);
 
-  /* ---------- Apparitions discrètes ---------- */
+  /* ---------- Apparitions au défilement ---------- */
+  var watched = $$('[data-reveal], [data-hours], [data-observe]');
   if ('IntersectionObserver' in window && document.documentElement.classList.contains('js-motion')) {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } });
     }, { rootMargin: '0px 0px -12% 0px' });
-    $$('[data-reveal], [data-hours]').forEach(function (n) { io.observe(n); });
-  } else {
-    $$('[data-reveal], [data-hours]').forEach(function (n) { n.classList.add('is-in'); });
-  }
+    watched.forEach(function (n) { io.observe(n); });
+  } else watched.forEach(function (n) { n.classList.add('is-in'); });
 
-  /* ---------- Les soins : liste + fenêtre ---------- */
-  var soins = $$('.soin');
-  var windowBox = $('[data-soins-window]'), windowName = $('[data-soins-window-name]');
-  soins.forEach(function (li, i) {
-    var key = li.getAttribute('data-visuel-key'), alt = li.getAttribute('data-alt') || '';
-    var name = $('.soin__name', li).textContent;
-    var media = $('.soin__media', li);
-    var mImg = el('img'); mImg.alt = alt; mImg.loading = 'lazy'; mImg.width = 800; mImg.height = 600;
-    applyVisuel(mImg, key, '92vw');
-    media.appendChild(mImg);
-    var tag = el('span', 'tag', visuelSrc(key) && visuelSrc(key).reelle ? T.real : T.illustration); media.appendChild(tag);
-    if (windowBox) {
-      var wImg = el('img'); wImg.alt = ''; wImg.loading = i === 0 ? 'eager' : 'lazy'; wImg.width = 900; wImg.height = 1125;
-      applyVisuel(wImg, key, '40vw');
-      wImg.setAttribute('data-for', li.getAttribute('data-key'));
-      windowBox.appendChild(wImg);
-    }
-    var btn = $('.soin__btn', li);
-    btn.id = 'soin-btn-' + i;
-    $('.soin__panel', li).id = 'soin-panel-' + i;
-    btn.setAttribute('aria-controls', 'soin-panel-' + i);
-    btn.addEventListener('click', function () { openSoin(li, !li.classList.contains('is-open')); });
-    btn.addEventListener('mouseenter', function () { showWindow(li); });
-    btn.addEventListener('focus', function () { showWindow(li); });
-    li._name = name;
-  });
-  function showWindow(li) {
-    if (!windowBox) return;
-    var k = li.getAttribute('data-key');
-    $$('img', windowBox).forEach(function (im) { im.classList.toggle('is-active', im.getAttribute('data-for') === k); });
-    if (windowName) windowName.textContent = li._name;
-  }
-  function openSoin(li, open) {
-    soins.forEach(function (o) {
-      var on = o === li && open;
-      o.classList.toggle('is-open', on);
-      $('.soin__btn', o).setAttribute('aria-expanded', String(on));
-    });
-    if (open) showWindow(li);
-  }
-  if (soins.length) { openSoin(soins[0], true); }
+  /* ---------- Spécialités (lues dans la page) ---------- */
+  var SPECS = $$('.soin').map(function (li) { return { key: li.getAttribute('data-key'), label: $('.soin__name', li).textContent }; });
+  function specLabel(k) { for (var i = 0; i < SPECS.length; i++) if (SPECS[i].key === k) return SPECS[i].label; return k; }
 
   /* ---------- API ---------- */
   function api(params, body) {
@@ -250,29 +203,61 @@
     return fetch(body ? API : url, opts).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
   }
 
-  /* ---------- État du rendez-vous ---------- */
-  var state = { step: 1, specialite: '', categorie: '', date: '', heure: '', fin: '', today: '', maxDate: '', fermes: [], config: null };
-  var SPECS = soins.map(function (li) { return { key: li.getAttribute('data-key'), label: li._name }; });
-  function specLabel(k) { for (var i = 0; i < SPECS.length; i++) if (SPECS[i].key === k) return SPECS[i].label; return k; }
+  /* ---------- Formulaire (une seule page, cinq rubriques) ---------- */
+  var state = { specialite: '', categorie: '', date: '', heure: '', fin: '', today: '', maxDate: '', fermes: [] };
+  var form = $('#form-rdv'), submitBtn = $('#submit'), msg = $('#form-msg');
+  var slotsBox = $('#slots'), daysBox = $('[data-days]'), dateIn = $('#date'), specBox = $('[data-spec-choices]');
+  var NAME_RE = /^[\p{L}][\p{L}\p{M}\s'’.\-]{0,58}[\p{L}\p{M}.]$/u;
+  function clean(v) { return String(v || '').trim().replace(/\s+/g, ' '); }
+  function normPhone(v) {
+    var s = String(v || '').replace(/[\s.\-()\/]/g, '');
+    if (/^\+213/.test(s)) s = '0' + s.slice(4); else if (/^00213/.test(s)) s = '0' + s.slice(5);
+    return /^0[567]\d{8}$/.test(s) || /^0[2-4]\d{7}$/.test(s) ? s : null;
+  }
+  function setError(name, on) {
+    var e = $('#err-' + name); if (e) e.hidden = !on;
+    var f = form.elements[name];
+    if (f && f.setAttribute) { f.setAttribute('aria-invalid', on ? 'true' : 'false'); if (e) f.setAttribute('aria-describedby', 'err-' + name); }
+  }
+  function showMsg(t) { msg.textContent = t; msg.hidden = !t; }
 
-  var form = $('#form-rdv'), stage = $('.stage'), submitBtn = $('#submit');
-  var msg = $('#form-msg'), slotsBox = $('#slots'), daysBox = $('[data-days]'), dateIn = $('#date');
-
-  // Étape 1 : choix des soins (générés depuis la liste des soins de la page)
-  var specBox = $('[data-spec-choices]');
   function renderSpecChoices() {
     specBox.innerHTML = '';
     SPECS.forEach(function (s) {
       var lab = el('label', 'choice'), inp = el('input'), sp = el('span', '', s.label);
       inp.type = 'radio'; inp.name = 'specialite'; inp.value = s.key; inp.checked = s.key === state.specialite;
-      inp.addEventListener('change', function () { state.specialite = s.key; state.heure = ''; setError('specialite', false); updateRecap(); if (state.date) loadSlots(); });
+      inp.addEventListener('change', function () { state.specialite = s.key; state.heure = ''; setError('specialite', false); update(); if (state.date) loadSlots(); });
       lab.appendChild(inp); lab.appendChild(sp); specBox.appendChild(lab);
     });
   }
-  renderSpecChoices();
-  $$('input[name="categorie"]').forEach(function (r) { r.addEventListener('change', function () { state.categorie = r.value; setError('categorie', false); updateRecap(); }); });
+  $$('input[name="categorie"]').forEach(function (r) { r.addEventListener('change', function () { state.categorie = r.value; setError('categorie', false); update(); }); });
+  ['prenom', 'nom', 'telephone'].forEach(function (n) { form.elements[n].addEventListener('input', function () { setError(n, false); update(); }); });
+  $('#consentement').addEventListener('change', function () { setError('consentement', false); update(); });
 
-  /* Formulaire sur une seule page : tout est contrôlé au moment de l'envoi. */
+  /* Récapitulatif vivant : colonne de gauche + rubrique 5 */
+  function update() {
+    var tel = normPhone(form.elements.telephone.value);
+    var name = clean(form.elements.prenom.value + ' ' + form.elements.nom.value);
+    var r = {
+      specialite: state.specialite ? specLabel(state.specialite) : '',
+      categorie: state.categorie ? (state.categorie === 'Enfant' ? T.child : T.adult) : '',
+      quand: state.date && state.heure ? relDate(state.date) + T.at + state.heure : '',
+      contact: tel && clean(form.elements.prenom.value) ? clean(form.elements.prenom.value) : ''
+    };
+    $$('[data-recap]').forEach(function (e) { e.textContent = r[e.getAttribute('data-recap')] || ''; });
+    var done = [!!r.specialite, !!r.categorie, !!r.quand, !!r.contact && !!clean(form.elements.nom.value), $('#consentement').checked];
+    $$('[data-progress] li').forEach(function (li, i) { li.classList.toggle('is-done', done[i]); });
+    $$('.step', form).forEach(function (f, i) { f.classList.toggle('is-done', done[i]); });
+    var box = $('[data-summary]'); box.innerHTML = '';
+    [[T.sumSpec, r.specialite], [T.sumCat, r.categorie], [T.sumWhen, state.date && state.heure ? longDate(state.date) + T.at + state.heure : ''],
+     [T.sumName, name], [T.sumTel, tel ? clean(form.elements.telephone.value) : '']].forEach(function (row) {
+      var d = el('div'); d.appendChild(el('dt', '', row[0]));
+      var dd = el('dd', row[1] ? '' : 'is-empty', row[1] || T.notChosen);
+      if (row[0] === T.sumTel && row[1]) dd.setAttribute('dir', 'ltr');
+      d.appendChild(dd); box.appendChild(d);
+    });
+  }
+
   function validateAll() {
     var bad = [];
     if (!state.specialite) bad.push('specialite');
@@ -290,44 +275,13 @@
     var target = { specialite: $('input[name="specialite"]'), categorie: $('input[name="categorie"]'), heure: slotsBox, date: slotsBox, consentement: $('#consentement') }[name] || form.elements[name];
     if (!target) return;
     var box = target.closest('.step') || target;
-    box.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    box.scrollIntoView({ block: 'start', behavior: MOTION ? 'smooth' : 'auto' });
     target.focus({ preventScroll: true });
+    flash(box);
   }
+  function flash(node) { if (!MOTION || !node) return; node.classList.remove('step-flash'); void node.offsetWidth; node.classList.add('step-flash'); }
 
-  /* Validation côté navigateur (confort) — le serveur revalide tout. */
-  var NAME_RE = /^[\p{L}][\p{L}\p{M}\s'’.\-]{0,58}[\p{L}\p{M}.]$/u;
-  function clean(v) { return String(v || '').trim().replace(/\s+/g, ' '); }
-  function normPhone(v) {
-    var s = String(v || '').replace(/[\s.\-()\/]/g, '');
-    if (/^\+213/.test(s)) s = '0' + s.slice(4); else if (/^00213/.test(s)) s = '0' + s.slice(5);
-    return /^0[567]\d{8}$/.test(s) || /^0[2-4]\d{7}$/.test(s) ? s : null;
-  }
-  function setError(name, on) {
-    var e = $('#err-' + name);
-    if (e) e.hidden = !on;
-    var f = form.elements[name];
-    if (f && f.setAttribute) { f.setAttribute('aria-invalid', on ? 'true' : 'false'); if (e) f.setAttribute('aria-describedby', 'err-' + name); }
-  }
-  ['prenom', 'nom', 'telephone'].forEach(function (n) { form.elements[n].addEventListener('input', function () { setError(n, false); updateRecap(); }); });
-  $('#consentement').addEventListener('change', function () { setError('consentement', false); updateRecap(); });
-  function showMsg(t) { msg.textContent = t; msg.hidden = !t; }
-
-  /* Récapitulatif vivant (colonne de gauche) */
-  function updateRecap() {
-    var r = {
-      specialite: state.specialite ? specLabel(state.specialite) : '',
-      categorie: state.categorie ? (state.categorie === 'Enfant' ? T.child : T.adult) : '',
-      quand: state.date && state.heure ? relDate(state.date) + T.at + state.heure : '',
-      contact: normPhone(form.elements.telephone.value) ? clean(form.elements.prenom.value) : ''
-    };
-    $$('[data-recap]').forEach(function (e) { e.textContent = r[e.getAttribute('data-recap')] || ''; });
-    $$('[data-progress] li').forEach(function (li) {
-      var k = li.querySelector('[data-recap]');
-      li.classList.toggle('is-done', k ? !!k.textContent : $('#consentement').checked);
-    });
-  }
-
-  /* Étape 3 : bande des jours + créneaux */
+  /* Jours et créneaux */
   function dayProblem(d) {
     var today = state.today || algiersNow().date;
     if (!d || d < today) return T.errors.DATE_PASSEE;
@@ -353,13 +307,11 @@
     }
   }
   function selectDate(d) {
-    state.date = d; state.heure = '';
-    dateIn.value = d;
+    state.date = d; state.heure = ''; dateIn.value = d;
     $$('input[name="jour"]', daysBox).forEach(function (r) { r.checked = r.value === d; });
-    setError('heure', false); updateRecap(); loadSlots();
+    setError('heure', false); update(); loadSlots();
   }
   dateIn.addEventListener('change', function () { if (dateIn.value) selectDate(dateIn.value); });
-
   function setSlotsMessage(text) { slotsBox.innerHTML = ''; slotsBox.appendChild(el('p', 'muted-box', text)); }
   var slotsReq = 0;
   function loadSlots() {
@@ -390,15 +342,15 @@
         inp.type = 'radio'; inp.name = 'heure'; inp.value = s.heure;
         inp.setAttribute('aria-label', s.heure + T.endsAround + s.fin);
         if (s.heure === state.heure) { inp.checked = true; stillThere = true; state.fin = s.fin; }
-        inp.addEventListener('change', function () { state.heure = s.heure; state.fin = s.fin; setError('heure', false); updateRecap(); });
+        inp.addEventListener('change', function () { state.heure = s.heure; state.fin = s.fin; setError('heure', false); update(); });
         lab.appendChild(inp); lab.appendChild(sp); ul.appendChild(lab);
       });
       g.appendChild(ul); slotsBox.appendChild(g);
     });
-    if (!stillThere && state.heure) { state.heure = ''; updateRecap(); }
+    if (!stillThere && state.heure) { state.heure = ''; update(); }
   }
 
-  /* Envoi : un seul geste */
+  /* Envoi : un seul bouton */
   form.addEventListener('submit', function (ev) {
     ev.preventDefault();
     showMsg('');
@@ -411,52 +363,46 @@
     submitBtn.disabled = true; submitBtn.textContent = T.sending;
     api(null, body).then(function (r) {
       if (r.ok) return success(r);
-      if (r.error === 'CRENEAU_INDISPONIBLE') { state.heure = ''; updateRecap(); loadSlots(); showMsg(T.errors.CRENEAU_INDISPONIBLE); focusField('heure'); return; }
-      if (r.error === 'CHAMPS_INVALIDES' && r.champs) {
-        r.champs.forEach(function (c) { setError(c, true); });
-        focusField(r.champs[0]);
-      }
+      if (r.error === 'CRENEAU_INDISPONIBLE') { state.heure = ''; update(); loadSlots(); showMsg(T.errors.CRENEAU_INDISPONIBLE); focusField('heure'); return; }
+      if (r.error === 'CHAMPS_INVALIDES' && r.champs) { r.champs.forEach(function (c) { setError(c, true); }); focusField(r.champs[0]); }
       showMsg(T.errors[r.error] || T.errors.DEFAUT);
     }).catch(function () { showMsg(T.errors.RESEAU); })
       .then(function () { submitBtn.disabled = false; submitBtn.textContent = T.send; });
   });
-
   function success(r) {
     $('#success-id').textContent = r.id;
     $('[data-success-recap]').textContent = specLabel(state.specialite) + ' — ' + longDate(r.date) + T.at + r.heure;
     form.hidden = true;
-    var s = $('#success'); s.hidden = false; s.focus();
+    var s = $('#success'); s.hidden = false; s.focus({ preventScroll: true });
+    s.scrollIntoView({ block: 'center', behavior: MOTION ? 'smooth' : 'auto' });
     $$('[data-progress] li').forEach(function (li) { li.classList.add('is-done'); });
-    s.scrollIntoView({ block: 'start' });
   }
   $('#new-request').addEventListener('click', function () {
     form.reset();
     state.specialite = state.categorie = state.date = state.heure = '';
-    renderSpecChoices(); renderDays(); setSlotsMessage(T.pickDay); updateRecap();
+    renderSpecChoices(); renderDays(); setSlotsMessage(T.pickDay); update();
     $('#success').hidden = true; form.hidden = false;
   });
 
-  /* Entrées depuis la page : « Demander ce soin » et créneaux de la persienne */
+  /* Entrées depuis la page : « Demander ce soin » et créneaux du haut de page */
   var bookingOff = false;
   function startBooking(spec, date, heure) {
     if (bookingOff) return;
     state.specialite = spec; renderSpecChoices();
-    if (date) { state.date = date; state.heure = heure || ''; dateIn.value = date; renderDays(); }
-    else state.heure = '';
-    updateRecap();
+    if (date) { state.date = date; state.heure = heure || ''; dateIn.value = date; renderDays(); } else state.heure = '';
+    update();
     if (state.date) loadSlots();
+    setTimeout(function () { flash($('.step[data-step="' + (date ? 2 : 2) + '"]')); }, 700);
   }
-  $$('[data-service]').forEach(function (a) {
-    a.addEventListener('click', function () { startBooking(a.getAttribute('data-service')); });
-  });
+  $$('[data-service]').forEach(function (a) { a.addEventListener('click', function () { startBooking(a.getAttribute('data-service')); }); });
 
-  /* ---------- Persienne du hero : prochains créneaux libres ---------- */
+  /* ---------- Prochains créneaux (haut de page) ---------- */
   var heroSpec = $('#hero-spec'), heroSlots = $('[data-hero-slots]');
   SPECS.forEach(function (s) { var o = el('option', '', s.label); o.value = s.key; heroSpec.appendChild(o); });
   heroSpec.value = 'soins';
   function heroMessage(text) {
     heroSlots.innerHTML = '';
-    var p = el('p', 'shutter__empty', text);
+    var p = el('p', 'next__empty', text);
     var a = el('a', '', '0551 34 07 01'); a.href = 'tel:+213551340701'; a.setAttribute('dir', 'ltr');
     p.appendChild(a); p.appendChild(document.createTextNode('.'));
     heroSlots.appendChild(p);
@@ -464,9 +410,8 @@
   var heroReq = 0;
   function loadHeroSlots() {
     if (!API) { heroMessage(T.heroNoApi); return; }
-    var spec = heroSpec.value, req = ++heroReq, found = [], today = state.today || algiersNow().date;
-    heroSlots.innerHTML = ''; heroSlots.appendChild(el('p', 'shutter__empty', T.searching));
-    var days = [];
+    var spec = heroSpec.value, req = ++heroReq, found = [], today = state.today || algiersNow().date, days = [];
+    heroSlots.innerHTML = ''; heroSlots.appendChild(el('p', 'next__empty', T.searching));
     for (var i = 0; i < 10; i++) { var d = addDays(today, i); if (!dayProblem(d)) days.push(d); }
     (function next(k) {
       if (req !== heroReq) return;
@@ -487,7 +432,7 @@
       b.setAttribute('aria-label', specLabel(spec) + ', ' + longDate(f.date) + T.at + f.heure);
       b.addEventListener('click', function () {
         startBooking(spec, f.date, f.heure);
-        $('#rendez-vous').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        $('#rendez-vous').scrollIntoView({ behavior: MOTION ? 'smooth' : 'auto' });
       });
       heroSlots.appendChild(b);
     });
@@ -499,7 +444,7 @@
     var f = document.createElement('iframe');
     f.src = 'https://maps.google.com/maps?q=' + encodeURIComponent('Warda Dental Clinic, Bouchaoui 3, Chéraga, Alger') + '&output=embed&hl=' + LANG;
     f.title = T.mapTitle; f.loading = 'lazy'; f.referrerPolicy = 'no-referrer-when-downgrade';
-    var box = $('#map .arch'); box.innerHTML = ''; box.appendChild(f);
+    var box = $('#map'); box.innerHTML = ''; box.appendChild(f);
   });
 
   /* ---------- Démarrage ---------- */
@@ -511,11 +456,11 @@
   var now0 = algiersNow();
   state.today = now0.date; state.maxDate = addDays(now0.date, 60);
   dateIn.min = state.today; dateIn.max = state.maxDate;
-  renderDays(); setSlotsMessage(T.pickDay); updateRecap();
+  renderSpecChoices(); renderDays(); setSlotsMessage(T.pickDay); update();
   if (!API) { disableBooking(T.noApi); heroMessage(T.heroNoApi); return; }
   api({ action: 'config' }).then(function (c) {
     if (!c.ok) throw new Error(c.error);
-    state.config = c; state.today = c.aujourdhui; state.maxDate = c.maxDate; state.fermes = c.joursFermes || [];
+    state.today = c.aujourdhui; state.maxDate = c.maxDate; state.fermes = c.joursFermes || [];
     dateIn.min = c.aujourdhui; dateIn.max = c.maxDate;
     var active = {}; c.specialites.forEach(function (s) { active[s.key] = true; });
     SPECS = SPECS.filter(function (s) { return active[s.key]; });
