@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Adresse GitHub Pages
+Sitemap: https://laadjalbeker-a11y.github.io/warda-dental-clinique/sitemap.xml
