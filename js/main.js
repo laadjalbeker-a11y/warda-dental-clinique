@@ -472,7 +472,9 @@
   });
 
   /* Entrées depuis la page : « Demander ce soin » et créneaux de la persienne */
+  var bookingOff = false;
   function startBooking(spec, date, heure) {
+    if (bookingOff) return;
     state.specialite = spec; renderSpecChoices();
     if (date) { state.date = date; state.heure = heure || ''; dateIn.value = date; }
     updateRecap();
@@ -536,6 +538,7 @@
 
   /* ---------- Démarrage ---------- */
   function disableBooking(html) {
+    bookingOff = true;
     var n = $('[data-api-notice]'); n.innerHTML = html; n.hidden = false;
     $$('input, button', form).forEach(function (x) { x.disabled = true; });
   }

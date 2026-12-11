@@ -5,5 +5,5 @@
  * Tant que apiUrl est vide, le formulaire affiche les coordonnées téléphoniques à la place.
  */
 window.WARDA_CONFIG = {
-  apiUrl: ""
+  apiUrl: "https://script.google.com/macros/s/AKfycbwQ27rm3a7xeBHbuqK2MeVtNaDh4-oSfzUcozmjNdL8Jnc55zXq9hU6v9NN3uBYYhPR/exec"
 };
