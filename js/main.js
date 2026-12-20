@@ -407,20 +407,47 @@
     p.appendChild(a); p.appendChild(document.createTextNode('.'));
     heroSlots.appendChild(p);
   }
-  var heroReq = 0;
+  function heroSkeleton() {
+    heroSlots.innerHTML = '';
+    heroSlots.appendChild(el('p', 'sr', T.searching));
+    for (var i = 0; i < 3; i++) {
+      var row = el('div', 'slat slat--attente'); row.setAttribute('aria-hidden', 'true');
+      row.appendChild(el('span', 'slat__day', '\u00a0')); row.appendChild(el('time', '', '\u00a0'));
+      heroSlots.appendChild(row);
+    }
+  }
+  function heroDays() {
+    var today = state.today || algiersNow().date, days = [];
+    for (var i = 0; i < 10; i++) { var d = addDays(today, i); if (!dayProblem(d)) days.push(d); }
+    return days;
+  }
+  // Ce dont dépend la recherche : si cette clé ne change pas, inutile de la relancer.
+  function heroWanted() { return heroSpec.value + '|' + heroDays().join(','); }
+  var heroReq = 0, heroKey = '';
   function loadHeroSlots() {
     if (!API) { heroMessage(T.heroNoApi); return; }
-    var spec = heroSpec.value, req = ++heroReq, found = [], today = state.today || algiersNow().date, days = [];
-    heroSlots.innerHTML = ''; heroSlots.appendChild(el('p', 'next__empty', T.searching));
-    for (var i = 0; i < 10; i++) { var d = addDays(today, i); if (!dayProblem(d)) days.push(d); }
-    (function next(k) {
-      if (req !== heroReq) return;
-      if (found.length >= 3 || k >= days.length) return showHero(found, spec);
-      api({ action: 'slots', date: days[k], specialite: spec }).then(function (r) {
-        if (r.ok) r.slots.slice(0, 3 - found.length).forEach(function (s) { found.push({ date: days[k], heure: s.heure }); });
-        next(k + 1);
-      }).catch(function () { if (req === heroReq) heroMessage(T.heroError); });
-    })(0);
+    if (bookingOff) { heroMessage(T.heroError); return; }
+    var spec = heroSpec.value, days = heroDays(), req = ++heroReq, answers = [], asked = 0, done = false;
+    heroKey = heroWanted();
+    heroSkeleton();
+    // Les jours sont interrogés deux par deux ; les réponses sont lues dans l'ordre des dates.
+    function read() {
+      if (done || req !== heroReq) return;
+      var found = [], k = 0;
+      for (; k < days.length && found.length < 3 && answers[k]; k++) {
+        if (answers[k] === 'erreur') { done = true; heroMessage(T.heroError); return; }
+        answers[k].slice(0, 3 - found.length).forEach(function (s) { found.push({ date: days[k], heure: s.heure }); });
+      }
+      if (found.length >= 3 || k >= days.length) { done = true; showHero(found, spec); }
+      else if (k >= asked) ask();
+    }
+    function askDay(i) {
+      api({ action: 'slots', date: days[i], specialite: spec })
+        .then(function (r) { answers[i] = r.ok ? r.slots : []; }, function () { answers[i] = 'erreur'; })
+        .then(read);
+    }
+    function ask() { for (var n = 0; n < 2 && asked < days.length; n++) askDay(asked++); }
+    if (days.length) ask(); else read();
   }
   function showHero(found, spec) {
     if (!found.length) { heroMessage(T.heroNone); return; }
@@ -428,8 +455,9 @@
     found.forEach(function (f) {
       var b = el('button', 'slat'); b.type = 'button';
       b.appendChild(el('span', 'slat__day', relDate(f.date)));
+      b.appendChild(document.createTextNode(' '));
       var t = el('time', '', f.heure); t.setAttribute('datetime', f.date + 'T' + f.heure); b.appendChild(t);
-      b.setAttribute('aria-label', specLabel(spec) + ', ' + longDate(f.date) + T.at + f.heure);
+      b.appendChild(el('span', 'sr', ' — ' + specLabel(spec) + ', ' + longDate(f.date)));
       b.addEventListener('click', function () {
         startBooking(spec, f.date, f.heure);
         $('#rendez-vous').scrollIntoView({ behavior: MOTION ? 'smooth' : 'auto' });
@@ -449,7 +477,7 @@
 
   /* ---------- Démarrage ---------- */
   function disableBooking(html) {
-    bookingOff = true;
+    bookingOff = true; heroReq++; slotsReq++;
     var n = $('[data-api-notice]'); n.innerHTML = html; n.hidden = false;
     $$('input, button', form).forEach(function (x) { x.disabled = true; });
   }
@@ -458,18 +486,23 @@
   dateIn.min = state.today; dateIn.max = state.maxDate;
   renderSpecChoices(); renderDays(); setSlotsMessage(T.pickDay); update();
   if (!API) { disableBooking(T.noApi); heroMessage(T.heroNoApi); return; }
+  loadHeroSlots();
   api({ action: 'config' }).then(function (c) {
     if (!c.ok) throw new Error(c.error);
+    var dayBefore = state.date && dayProblem(state.date);
     state.today = c.aujourdhui; state.maxDate = c.maxDate; state.fermes = c.joursFermes || [];
     dateIn.min = c.aujourdhui; dateIn.max = c.maxDate;
     var active = {}; c.specialites.forEach(function (s) { active[s.key] = true; });
     SPECS = SPECS.filter(function (s) { return active[s.key]; });
+    var specGone = !!state.specialite && !active[state.specialite];
+    if (specGone) state.specialite = '';
     renderSpecChoices();
     $$('option', heroSpec).forEach(function (o) { if (!active[o.value]) o.remove(); });
     if (!active[heroSpec.value] && heroSpec.options.length) heroSpec.selectedIndex = 0;
     c.horaires.forEach(function (h, i) { HOURS[i] = h.ouvert ? [toMin(h.ouverture), toMin(h.fermeture)] : null; });
     renderOpenNow(); renderHours(); renderDays();
-    if (state.specialite && state.date) loadSlots();
-    loadHeroSlots();
+    if (state.date && (specGone || dayBefore !== dayProblem(state.date))) { state.heure = ''; loadSlots(); }
+    update();
+    if (heroKey !== heroWanted()) loadHeroSlots();
   }).catch(function () { disableBooking(T.apiDown); heroMessage(T.heroError); });
 })();
