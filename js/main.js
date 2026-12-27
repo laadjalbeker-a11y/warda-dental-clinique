@@ -127,12 +127,15 @@
   });
   $$('a', nav).forEach(function (a) { a.addEventListener('click', function () { nav.classList.remove('is-open'); burger.setAttribute('aria-expanded', 'false'); }); });
   var parallax = MOTION ? $$('[data-parallax]') : [];
-  var ticking = false;
+  var ticking = false, course = 0;
+  function mesurerCourse() { course = document.documentElement.scrollHeight - innerHeight; }
+  if ('ResizeObserver' in window) new ResizeObserver(mesurerCourse).observe(document.body);
+  addEventListener('resize', mesurerCourse); mesurerCourse();
   function onScroll() {
     ticking = false;
-    var y = scrollY, h = document.documentElement.scrollHeight - innerHeight;
+    var y = scrollY, h = course;
     header.classList.toggle('is-scrolled', y > 8);
-    if (bar) bar.style.setProperty('--p', h > 0 ? (y / h).toFixed(4) : 0);
+    if (bar) bar.style.transform = 'scaleX(' + (h > 0 ? Math.min(1, y / h).toFixed(4) : 0) + ')';
     if (innerWidth >= 900) {
       parallax.forEach(function (img) {
         var r = img.parentNode.getBoundingClientRect();

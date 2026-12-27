@@ -20,9 +20,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="preload" as="image" href="images/clinique/equipe-entree-520.webp" imagesrcset="images/clinique/equipe-entree-520.webp 520w, images/clinique/equipe-entree-720.webp 720w, images/clinique/equipe-entree.webp 916w" imagesizes="(max-width: 899px) 92vw, (max-width: 1320px) 46vw, 600px">
   <link rel="stylesheet" href="css/style.css?v=20261220a">
-  <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('js-motion');</script>
+  <link rel="stylesheet" href="css/fleur.css?v=20261227b">
+  <script>document.documentElement.classList.add('js'); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('js-motion');</script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -70,22 +70,53 @@
   </header>
 
   <main id="contenu">
-    <section class="hero" aria-labelledby="t-hero">
-      <div class="wrap hero__grid">
-        <div class="hero__copy">
-          <h1 class="hero__title" id="t-hero"><span class="line"><span>Vos soins</span></span><span class="line"><span>dentaires</span></span><span class="line"><span>à Chéraga,</span></span><span class="line"><span><span class="accent">7 jours sur 7.</span></span></span></h1>
-          <p class="hero__slogan">Votre sourire est notre passion.</p>
-          <p class="hero__lead">De la consultation à l'implant, Warda Dental Clinique réunit huit spécialités à Bouchaoui 3. Choisissez un créneau libre : l'équipe vous rappelle pour confirmer.</p>
-          <div class="hero__cta">
+    <section class="scene fleur" data-scene="fleur" style="--duree:300" data-repos="0" aria-labelledby="t-hero">
+      <div class="cadre">
+        <div class="fleur__voile" aria-hidden="true"></div>
+        <canvas class="fleur__dent" aria-hidden="true"></canvas>
+        <div class="wrap fleur__accueil" data-anim="0 o:1 | .05 o:1 | .16 o:0">
+          <div class="fleur__texte">
+            <h1 class="hero__title" id="t-hero"><span class="line"><span>Vos soins</span></span><span class="line"><span>dentaires</span></span><span class="line"><span>à Chéraga,</span></span><span class="line"><span><span class="accent">7 jours sur 7.</span></span></span></h1>
+            <p class="hero__slogan">Votre sourire est notre passion.</p>
+          </div>
+          <div class="fleur__place" aria-hidden="true"></div>
+          <fieldset class="fleur__soins">
+            <legend>Voir la dent selon le soin</legend>
+            <div class="fleur__puces">
+              <label><input type="radio" name="soin-accueil" value="soins" data-option="soin" data-libelle="Naturelle" checked>Naturelle</label>
+              <label><input type="radio" name="soin-accueil" value="implantologie" data-option="soin" data-libelle="Implant">Implant</label>
+              <label><input type="radio" name="soin-accueil" value="zircone" data-option="soin" data-libelle="Couronne">Couronne</label>
+              <label><input type="radio" name="soin-accueil" value="odf" data-option="soin" data-libelle="Aligneur">Aligneur</label>
+            </div>
+            <p class="fleur__phrases"><span data-si="soin:soins">Préserver vos dents naturelles.</span><span data-si="soin:implantologie">Remplacer une dent manquante.</span><span data-si="soin:zircone">Protéger une dent fragilisée, en zircone.</span><span data-si="soin:odf">Corriger la position des dents.</span></p>
+          </fieldset>
+          <div class="fleur__cta">
             <a class="btn" href="#rendez-vous">Prendre rendez-vous <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
             <a class="link" href="tel:+213551340701">Appeler le 0551 34 07 01</a>
           </div>
+        </div>
+        <p class="fleur__mots" data-anim=".18 o:0 y:24 | .24 o:1 y:0 | .35 o:1 | .39 o:0 y:-16">Un soin à prévoir ?</p>
+        <p class="fleur__mots" data-anim=".4 o:0 y:24 | .46 o:1 y:0 | .57 o:1 | .61 o:0 y:-16">Toute une équipe pour vous.</p>
+        <p class="fleur__mots" data-anim=".62 o:0 y:24 | .67 o:1 y:0 | .76 o:1 | .8 o:0 y:-16">Nous vous rappelons pour confirmer.</p>
+        <div class="fleur__fin">
+          <img class="fleur__logo" src="images/marque/logo-warda-blue.png" alt="" width="753" height="202" data-anim=".85 o:0 | .9 o:1">
+          <p data-anim=".87 o:0 y:20 | .94 o:1 y:0">Choisissez votre créneau.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="hero accueil2" aria-labelledby="t-creneaux">
+      <div class="wrap hero__grid">
+        <div class="hero__copy">
+          <h2 class="h2" id="t-creneaux">Une équipe, huit spécialités.</h2>
+          
+          <p class="hero__lead">De la consultation à l'implant, Warda Dental Clinique réunit huit spécialités à Bouchaoui 3. Choisissez un créneau libre : l'équipe vous rappelle pour confirmer.</p>
         </div>
         <div class="hero__visual">
           <figure class="hero__photo">
             <picture>
               <source type="image/webp" srcset="images/clinique/equipe-entree-520.webp 520w, images/clinique/equipe-entree-720.webp 720w, images/clinique/equipe-entree.webp 916w" sizes="(max-width: 899px) 92vw, (max-width: 1320px) 46vw, 600px">
-              <img src="images/clinique/equipe-entree.jpg" width="916" height="1630" alt="L'équipe de Warda Dental Clinic en tenue bleue et grise devant l'entrée de la clinique" fetchpriority="high" data-parallax>
+              <img src="images/clinique/equipe-entree.jpg" width="916" height="1630" alt="L'équipe de Warda Dental Clinic en tenue bleue et grise devant l'entrée de la clinique" loading="lazy" data-parallax>
             </picture>
             <figcaption class="tag tag--real">Photo réelle · l'équipe devant la clinique</figcaption>
           </figure>
@@ -424,6 +455,8 @@
   </nav>
 
   <script src="js/config.js?v=20261220a"></script>
-  <script src="js/main.js?v=20261220a" defer></script>
+  <script src="js/main.js?v=20261227b" defer></script>
+  <script src="js/moteur.js?v=20261227b" defer></script>
+  <script src="js/dent.js?v=20261227b" defer></script>
 </body>
 </html>

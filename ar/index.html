@@ -20,9 +20,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="preload" as="image" href="../images/clinique/equipe-entree-520.webp" imagesrcset="../images/clinique/equipe-entree-520.webp 520w, ../images/clinique/equipe-entree-720.webp 720w, ../images/clinique/equipe-entree.webp 916w" imagesizes="(max-width: 899px) 92vw, (max-width: 1320px) 46vw, 600px">
   <link rel="stylesheet" href="../css/style.css?v=20261220a">
-  <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('js-motion');</script>
+  <link rel="stylesheet" href="../css/fleur.css?v=20261227b">
+  <script>document.documentElement.classList.add('js'); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('js-motion');</script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -70,22 +70,53 @@
   </header>
 
   <main id="contenu">
-    <section class="hero" aria-labelledby="t-hero">
-      <div class="wrap hero__grid">
-        <div class="hero__copy">
-          <h1 class="hero__title" id="t-hero"><span class="line"><span>علاج أسنانكم</span></span><span class="line"><span>في الشراقة،</span></span><span class="line"><span><span class="accent">7 أيام في الأسبوع.</span></span></span></h1>
-          <p class="hero__slogan">ابتسامتكم هي شغفنا.</p>
-          <p class="hero__lead">من الاستشارة إلى الزرع، تجمع عيادة وردة لطب الأسنان ثمانية تخصصات في بوشاوي 3. اختاروا موعدًا متاحًا: سيتصل بكم الفريق للتأكيد.</p>
-          <div class="hero__cta">
+    <section class="scene fleur" data-scene="fleur" style="--duree:300" data-repos="0" aria-labelledby="t-hero">
+      <div class="cadre">
+        <div class="fleur__voile" aria-hidden="true"></div>
+        <canvas class="fleur__dent" aria-hidden="true"></canvas>
+        <div class="wrap fleur__accueil" data-anim="0 o:1 | .05 o:1 | .16 o:0">
+          <div class="fleur__texte">
+            <h1 class="hero__title" id="t-hero"><span class="line"><span>علاج أسنانكم</span></span><span class="line"><span>في الشراقة،</span></span><span class="line"><span><span class="accent">7 أيام في الأسبوع.</span></span></span></h1>
+            <p class="hero__slogan">ابتسامتكم هي شغفنا.</p>
+          </div>
+          <div class="fleur__place" aria-hidden="true"></div>
+          <fieldset class="fleur__soins">
+            <legend>شاهدوا السنّ حسب العلاج</legend>
+            <div class="fleur__puces">
+              <label><input type="radio" name="soin-accueil" value="soins" data-option="soin" data-libelle="طبيعي" checked>طبيعي</label>
+              <label><input type="radio" name="soin-accueil" value="implantologie" data-option="soin" data-libelle="زرع">زرع</label>
+              <label><input type="radio" name="soin-accueil" value="zircone" data-option="soin" data-libelle="تاج">تاج</label>
+              <label><input type="radio" name="soin-accueil" value="odf" data-option="soin" data-libelle="مقوّم">مقوّم</label>
+            </div>
+            <p class="fleur__phrases"><span data-si="soin:soins">الحفاظ على أسنانكم الطبيعية.</span><span data-si="soin:implantologie">تعويض سنّ مفقودة.</span><span data-si="soin:zircone">حماية سنّ ضعيفة بالزيركونيا.</span><span data-si="soin:odf">تصحيح وضعية الأسنان.</span></p>
+          </fieldset>
+          <div class="fleur__cta">
             <a class="btn" href="#rendez-vous">احجزوا موعدًا <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
             <a class="link" href="tel:+213551340701">اتصلوا على <span dir="ltr">0551 34 07 01</span></a>
           </div>
+        </div>
+        <p class="fleur__mots" data-anim=".18 o:0 y:24 | .24 o:1 y:0 | .35 o:1 | .39 o:0 y:-16">هل تحتاجون إلى علاج؟</p>
+        <p class="fleur__mots" data-anim=".4 o:0 y:24 | .46 o:1 y:0 | .57 o:1 | .61 o:0 y:-16">فريق كامل في خدمتكم.</p>
+        <p class="fleur__mots" data-anim=".62 o:0 y:24 | .67 o:1 y:0 | .76 o:1 | .8 o:0 y:-16">نتصل بكم للتأكيد.</p>
+        <div class="fleur__fin">
+          <img class="fleur__logo" src="../images/marque/logo-warda-blue.png" alt="" width="753" height="202" data-anim=".85 o:0 | .9 o:1">
+          <p data-anim=".87 o:0 y:20 | .94 o:1 y:0">اختاروا موعدكم.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="hero accueil2" aria-labelledby="t-creneaux">
+      <div class="wrap hero__grid">
+        <div class="hero__copy">
+          <h2 class="h2" id="t-creneaux">فريق واحد، ثمانية تخصصات.</h2>
+          
+          <p class="hero__lead">من الاستشارة إلى الزرع، تجمع عيادة وردة لطب الأسنان ثمانية تخصصات في بوشاوي 3. اختاروا موعدًا متاحًا: سيتصل بكم الفريق للتأكيد.</p>
         </div>
         <div class="hero__visual">
           <figure class="hero__photo">
             <picture>
               <source type="image/webp" srcset="../images/clinique/equipe-entree-520.webp 520w, ../images/clinique/equipe-entree-720.webp 720w, ../images/clinique/equipe-entree.webp 916w" sizes="(max-width: 899px) 92vw, (max-width: 1320px) 46vw, 600px">
-              <img src="../images/clinique/equipe-entree.jpg" width="916" height="1630" alt="فريق عيادة وردة بلباس أزرق ورمادي أمام مدخل العيادة" fetchpriority="high" data-parallax>
+              <img src="../images/clinique/equipe-entree.jpg" width="916" height="1630" alt="فريق عيادة وردة بلباس أزرق ورمادي أمام مدخل العيادة" loading="lazy" data-parallax>
             </picture>
             <figcaption class="tag tag--real">صورة حقيقية · الفريق أمام العيادة</figcaption>
           </figure>
@@ -424,6 +455,8 @@
   </nav>
 
   <script src="../js/config.js?v=20261220a"></script>
-  <script src="../js/main.js?v=20261220a" defer></script>
+  <script src="../js/main.js?v=20261227b" defer></script>
+  <script src="../js/moteur.js?v=20261227b" defer></script>
+  <script src="../js/dent.js?v=20261227b" defer></script>
 </body>
 </html>
